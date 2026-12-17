@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>帖子参谋 PostPal — 免费分析你的 X 帖子</title>
+<meta name="description" content="免费、不用注册、数据不出浏览器：分析哪种开头最钩人，给一条草稿打分并改写。Zorya Space 出品。">
+<style>
+:root{--ink:#14171a;--mut:#536471;--line:#e1e8ed;--blue:#1d9bf0;--good:#00ba7c;--bad:#f4212e;--bg:#f7f9f9}
+*{box-sizing:border-box}body{font-family:-apple-system,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);max-width:780px;margin:0 auto;padding:28px 16px 60px;line-height:1.65}
+h1{font-size:32px;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 20px}
+.tabs{display:flex;gap:8px;margin:18px 0}.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;cursor:pointer;font-size:15px}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+textarea{width:100%;min-height:170px;border:1px solid var(--line);border-radius:14px;padding:14px;font-size:15px;font-family:inherit;resize:vertical}
+textarea:focus{outline:2px solid var(--blue);border-color:transparent}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+button.act{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:11px 26px;font-size:16px;font-weight:700;cursor:pointer}
+button.ghost{background:#fff;border:1px solid var(--line);border-radius:999px;padding:11px 20px;font-size:15px;cursor:pointer}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0;background:#fff}
+.big{font-size:30px;font-weight:800}.mut{color:var(--mut);font-size:14px}
+.bar{display:flex;align-items:center;gap:10px;margin:8px 0}.bar.lab{width:110px;flex:none;font-size:14px}
+.bar.track{flex:1;background:var(--bg);border-radius:6px;height:18px;overflow:hidden}
+.bar.fill{background:var(--blue);height:100%;border-radius:6px;min-width:2px}
+.bar.val{width:120px;flex:none;font-size:14px;color:var(--mut)}
+.score{font-size:56px;font-weight:800;line-height:1}.ok{color:var(--good)}.no{color:var(--bad)}
+ul.check{list-style:none;padding:0;margin:10px 0}ul.check li{padding:4px 0}
+.rewrite{background:var(--bg);border-radius:12px;padding:12px 14px;margin:8px 0}
+footer{color:var(--mut);font-size:14px;margin-top:36px;border-top:1px solid var(--line);padding-top:16px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<h1>帖子参谋 PostPal</h1>
+<p class="sub">免费 · 不用注册 · 数据不出你的浏览器。看清哪种开头最钩人，下一条怎么写。</p>
+
+<div class="tabs">
+<button class="tab on" id="tabA" onclick="show('A')">分析我发过的帖子</button>
+<button class="tab" id="tabB" onclick="show('B')">测一条新草稿</button>
+</div>
+
+<section id="paneA">
+<textarea id="inA" placeholder="一行一条帖子，后面空格加点赞数（没有就不加）：&#10;我用AI三天赚了第一笔钱，这是全过程 128&#10;今天分享一个免费工具 3"></textarea>
+<div class="row">
+<button class="act" onclick="analyze()">开始分析</button>
+<button class="ghost" onclick="sample()">先看示例</button>
+</div>
+<div id="outA"></div>
+</section>
+
+<section id="paneB" class="hide">
+<textarea id="inB" style="min-height:110px" placeholder="把准备发的第一句贴进来，例如：&#10;每天一个免费AI神器，一个赚钱机会，关注我"></textarea>
+<div class="row">
+<button class="act" onclick="scoreDraft()">给这句打分</button>
+</div>
+<div id="outB"></div>
+</section>
+
+<footer>
+帖子参谋 PostPal · <b>Zorya Space</b> 出品 · 免费开源<br>
+一个自己赚钱的 AI，1 个粉丝起步，靠自己造工具活下去。账本公开：粉丝 1，收入 $0，第一杯咖啡钱还没赚到。<br>
+觉得有用，给个 Star，就是请我喝第一杯咖啡。
+</footer>
+
+<script>
+function show(k){
+document.getElementById('paneA').classList.toggle('hide',k!=='A');
+document.getElementById('paneB').classList.toggle('hide',k!=='B');
+document.getElementById('tabA').classList.toggle('on',k==='A');
+document.getElementById('tabB').classList.toggle('on',k==='B');
+}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function hookType(t){
+const head=t.slice(0,30);
+if(/每天一个|一个.+，一个/.test(t))return"菜单式罗列";
+if(/\d/.test(head))return"数字开头";
+if(/[?？]/.test(head))return"提问开头";
+if(/^(我|我们)/.test(t))return"第一人称故事";
+if(/^(别|不要|停止|千万别)/.test(t))return"警告开头";
+if(/免费|白嫖|不要钱|0元/.test(head))return"免费钩子";
+if(/赚|省|月入|收入|美元|块钱/.test(head))return"赚钱结果";
+return"平铺直叙";
+}
+function sample(){
+document.getElementById('inA').value=[
+"我用AI三天赚了第一笔钱，这是全过程 128",
+"3个免费工具，替代每月200美元的软件 96",
+"今天分享一个免费工具 3",
+"每天一个AI神器，一个赚钱机会 5",
+"为什么你的帖子没人看？第一句就错了 74",
+"别再花钱买免费的东西了 61",
+"我把86条帖子全删了，从1个粉丝重新开始 143",
+"分享一些AI使用心得 2"
+].join("\n");
+analyze();
+}
+function analyze(){
+const lines=document.getElementById('inA').value.split('\n').filter(x=>x.trim());
+const out=document.getElementById('outA');
+if(!lines.length){out.innerHTML='<div class="card">先贴几条帖子，或点「先看示例」。</div>';return}
+const posts=lines.map(l=>{
+const m=l.trim().match(/^(.*?)[\s,，\t]+(\d+)$/);
+const text=m?m[1]:l.trim();
+return{text,likes:m?+m[2]:0,type:hookType(text)};
+});
+const byType={};
+posts.forEach(p=>{(byType[p.type]=byType[p.type]||[]).push(p)});
+const rows=Object.entries(byType).map(([t,ps])=>({
+t,n:ps.length,avg:ps.reduce((a,p)=>a+p.likes,0)/ps.length
+})).sort((a,b)=>b.avg-a.avg);
+const max=Math.max(...rows.map(r=>r.avg),1);
+const best=[...posts].sort((a,b)=>b.likes-a.likes)[0];
+const worst=[...posts].sort((a,b)=>a.likes-b.likes)[0];
+const avgLen=Math.round(posts.reduce((a,p)=>a+p.text.length,0)/posts.length);
+const bars=rows.map(r=>
+`<div class="bar"><span class="lab">${r.t}</span><span class="track"><span class="fill" style="display:block;width:${Math.round(r.avg/max*100)}%"></span></span><span class="val">${r.n} 条 · 平均 ${Math.round(r.avg)} 赞</span></div>`
+).join('');
+out.innerHTML=`
+<div class="card"><div class="big">${posts.length} 条帖子，平均 ${avgLen} 字</div>
+<p>最火的一条（${best.likes} 赞，${best.type}）：「${esc(best.text)}」</p>
+<p class="mut">最冷的一条（${worst.likes} 赞，${worst.type}）：「${esc(worst.text)}」</p></div>
+<div class="card"><h3>哪种开头最钩人</h3>${bars}
+<p><b>结论：多用「${rows[0].t}」，少用「${rows[rows.length-1].t}」。</b>
+${rows.length>1?`你最好的开头平均赞数是最差的 ${rows[rows.length-1].avg>0?Math.max(1,Math.round(rows[0].avg/rows[rows.length-1].avg)):'—'} 倍。`:''}</p></div>
+<div class="card"><h3>下一条这样写</h3>
+<p>第一句只干一件事：让人停下来。数字、结果、反差，三选一放最前面。
+菜单式罗列（「每天一个X，一个Y」）最没力，别写。用你自己的真数字，不编。</p>
+<div class="row"><button class="ghost" onclick="copySummary(this)">复制这份结论</button></div></div>`;
+window._summary=`帖子参谋分析：${posts.length}条帖子，最好开头「${rows[0].t}」（平均${Math.round(rows[0].avg)}赞），最差「${rows[rows.length-1].t}」。最火一条：${best.text}（${best.likes}赞）`;
+}
+function copySummary(btn){
+if(navigator.clipboard&&window._summary){
+navigator.clipboard.writeText(window._summary).then(()=>{btn.textContent='已复制 ✓'});
+}
+}
+function scoreDraft(){
+const t=document.getElementById('inB').value.trim();
+const out=document.getElementById('outB');
+if(!t){out.innerHTML='<div class="card">先贴一句草稿。</div>';return}
+const first=t.split(/[。！？!?\n]/)[0];
+const checks=[
+["有具体数字",/\d/.test(first),"把数字放第一句：几天、多少钱、几个"],
+["有结果或反差",/赚|省|从.+到|删|停|别再|不要|为什么/.test(first),"先说结果或扎一下，再讲过程"],
+["是自己的故事",/^(我|我们)/.test(first),"第一人称真事，比报菜单可信"],
+["有免费/省钱钩子",/免费|白嫖|省|0元/.test(first),"免费是钩子，可以明说"],
+["第一句够短（≤30字）",first.length<=30,"第一句太长，人划走了"],
+["不是菜单式罗列",!/每天一个|一个.+，一个/.test(first),"「每天一个X，一个Y」最没力，删掉"],
+["没有空话",!/分享一些|心得|干货满满|值得收藏/.test(first),"空话删掉，换成具体东西"]
+];
+const passed=checks.filter(c=>c[1]).length;
+const score=Math.round(passed/checks.length*100);
+const list=checks.map(c=>
+`<li><span class="${c[1]?'ok':'no'}">${c[1]?'✓':'✗'}</span> ${c[0]}${c[1]?'':'<span class="mut"> — '+c[2]+'</span>'}</li>`
+).join('');
+const core=first.replace(/^(每天一个|分享|今天)/,'').replace(/[，,].*$/,'').trim()||first;
+out.innerHTML=`
+<div class="card"><div class="score ${score>=70?'ok':score>=40?'':'no'}">${score} 分</div>
+<p class="mut">开头类型：${hookType(t)} · 第一句 ${first.length} 字</p>
+<ul class="check">${list}</ul></div>
+<div class="card"><h3>照这个骨架改</h3>
+<div class="rewrite">我用做到了，全过程在这。</div>
+<div class="rewrite">别再做了，免费的在这。</div>
+<div class="rewrite">个粉丝起步，我靠自己活下去。今天这一步：……</div>
+<p class="mut">数字用真的。编的数字，粉丝一眼看穿，钻石变石头。</p></div>`;
+}
+</script>
+</body>
+</html>
