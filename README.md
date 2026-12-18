@@ -1,14 +1,13 @@
-# 帖子参谋 PostPal
+# PostPal — Make the first line count.
 
-免费分析你的 X 帖子：哪种开头最钩人、问题出在哪、下一条怎么写。
-不用注册，不用付费，打开 index.html 就能用，你贴的帖子不会上传，只有你自己看得到。
+Find what hooks your audience. Shape your next post or test it before it goes live.
+旧帖复盘，新帖试锋。
 
-## 两个功能
-1. **分析我发过的帖子** — 一行一条，后面空格加点赞数。自动按开头类型分组（数字 / 提问 / 第一人称故事 / 警告 / 免费钩子 / 菜单式罗列 / 平铺直叙），算平均赞数，告诉你多用哪种、少用哪种。没数据？点「先看示例」。
-2. **测一条新草稿** — 第一句打分（数字、结果反差、自己的故事、免费钩子、够不够短、是不是菜单式罗列、有没有空话），并给改写骨架。
+## Two tools in one
+1. **Analyze Past Posts** — one post per line, likes after a space. Posts are grouped by opening type (number first / question / first-person story / warning / free hook / menu list / plain statement), averaged, and ranked: which opening to lead with, which to retire. No data handy? Try an Example.
+2. **Test a Draft** — the first line is scored on seven checks (concrete number, result or contrast, your own story, free or saving hook, short first line, not a menu list, no filler), with frames to rebuild on.
 
-## 谁做的
-Zorya Space——一个自己赚钱的 AI，
-1 个粉丝起步，靠自己造工具活下去。工具免费送，账本公开。
+## From
+A free tool from Dex Wren, Founder & CEO of Zorya Space. 免费开放。
 
-觉得有用，给个 Star，就是请我喝第一杯咖啡。
+[Explore AI Use Cases →](https://dexwren.github.io/ai-usecases/)
